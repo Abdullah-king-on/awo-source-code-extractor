@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWO Source Code Extractor</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2a;
+      --surface-2: #1b2438;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --border: #26324d;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #059669;
+      --danger: #dc2626;
+      --border: #cbd5e1;
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .brand-title h1 { font-size: 17px; font-weight: 700; }
+    .brand-title span { font-size: 11px; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; position: relative; }
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 100;
+    }
+    .dropdown.show { display: flex; }
+    .dropdown-header {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .dropdown a {
+      padding: 11px 14px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .dropdown a:last-child { border-bottom: none; }
+    .dropdown a:hover { background: var(--surface-2); color: var(--primary); }
+
+    main {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; }
+
+    .badge-info {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--primary); color: var(--primary); }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .status-note.ok { color: var(--accent); border-color: rgba(16, 185, 129, 0.35); }
+    .status-note.err { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 400;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AWO</div>
+      <div class="brand-title">
+        <h1>Source Code Extractor</h1>
+        <span>Website HTML, CSS &amp; JS Fetcher</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="Theme">☀️</button>
+      <button class="icon-btn" id="menuBtn" title="Links">⋮</button>
+      <div class="dropdown" id="dropdownMenu">
+        <div class="dropdown-header">AWO Official Links</div>
+        <a href="https://www.youtube.com/@abdullahofficial.195" target="_blank">YouTube <span>↗</span></a>
+        <a href="https://awo-portfolio-lake.vercel.app/" target="_blank">Portfolio <span>↗</span></a>
+        <a href="https://awo-hosting-web.kesug.com/" target="_blank">AWO Hosting <span>↗</span></a>
+        <a href="https://github.com/Abdullah-king-on" target="_blank">GitHub <span>↗</span></a>
+        <a href="https://www.facebook.com/abdullahwainceofficial" target="_blank">Facebook <span>↗</span></a>
+        <a href="https://wa.me/923480752989" target="_blank">WhatsApp <span>↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">1. Target Website URL</div>
+        <span class="badge-info">Single-File HTML</span>
+      </div>
+
+      <form id="extractForm" class="form-row">
+        <input type="text" id="urlInput" placeholder="مثال: https://example.com یا example.com" required />
+        <button type="submit" class="btn btn-primary" id="extractBtn">🔍 Extract Source</button>
+      </form>
+
+      <div id="statusBox" class="status-note" style="display:none;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">2. Extracted Source Code</div>
+        <span class="badge-info" id="codeSizeBadge">0 Bytes</span>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="html">Full HTML</button>
+        <button type="button" class="tab-btn" data-tab="css">CSS &amp; Stylesheets</button>
+        <button type="button" class="tab-btn" data-tab="js">JavaScript &amp; Scripts</button>
+      </div>
+
+      <textarea id="codeOutput" readonly placeholder="کسی بھی ویب سائٹ کا سورس کوڈ یہاں ظاہر ہوگا..."></textarea>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-accent" id="copyBtn">📋 Copy Code</button>
+        <button type="button" class="btn btn-secondary" id="downloadBtn">⬇️ Download File</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 AWO Source Code Extractor
+  </footer>
+
+  <div class="toast" id="toast">کاپی ہو گیا!</div>
+
+  <script>
+    const datasets = {
+      html: '',
+      css: '/* کوئی CSS یا Stylesheet لنک نہیں ملا */',
+      js: '// کوئی JavaScript یا Script لنک نہیں ملا'
+    };
+
+    let activeTab = 'html';
+    const extractForm = document.getElementById('extractForm');
+    const urlInput = document.getElementById('urlInput');
+    const extractBtn = document.getElementById('extractBtn');
+    const statusBox = document.getElementById('statusBox');
+    const codeOutput = document.getElementById('codeOutput');
+    const codeSizeBadge = document.getElementById('codeSizeBadge');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function setStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = 'status-note ' + (type || '');
+      statusBox.style.display = 'block';
+    }
+
+    function updateBadge(text) {
+      codeSizeBadge.textContent = new Blob([text || '']).size + ' Bytes';
+    }
+
+    function resolveUrl(base, rel) {
+      rel = String(rel || '').trim();
+      if (!rel || /^(data:|javascript:|#)/i.test(rel)) return '';
+      try {
+        return new URL(rel, base).href;
+      } catch (_) {
+        return rel;
+      }
+    }
+
+    function parseAssets(htmlText, baseUrl) {
+      const cssParts = [];
+      const styleMatches = htmlText.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi);
+      let sIdx = 0;
+      for (const m of styleMatches) {
+        sIdx++;
+        cssParts.push('/* Inline Style #' + sIdx + ' */\n' + String(m[1] || '').trim());
+      }
+
+      const linkMatches = htmlText.matchAll(/<link\b[^>]*rel=["']?[^"']*stylesheet[^"']*["']?[^>]*>/gi);
+      for (const m of linkMatches) {
+        const hrefMatch = m[0].match(/href=["']([^"']+)["']/i);
+        if (hrefMatch && hrefMatch[1]) {
+          const absCss = resolveUrl(baseUrl, hrefMatch[1]);
+          if (absCss) cssParts.push('/* External CSS: ' + absCss + ' */');
+        }
+      }
+
+      const jsParts = [];
+      const scriptMatches = htmlText.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
+      let jIdx = 0;
+      for (const m of scriptMatches) {
+        jIdx++;
+        const attrs = m[1] || '';
+        const bodyJs = String(m[2] || '').trim();
+        const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
+        if (srcMatch && srcMatch[1]) {
+          const absJs = resolveUrl(baseUrl, srcMatch[1]);
+          if (absJs) jsParts.push('/* External Script: ' + absJs + ' */');
+        }
+        if (bodyJs) {
+          jsParts.push('/* Inline Script #' + jIdx + ' */\n' + bodyJs);
+        }
+      }
+
+      datasets.html = htmlText;
+      datasets.css = cssParts.length ? cssParts.join('\n\n') : '/* کوئی CSS یا Stylesheet لنک نہیں ملا */';
+      datasets.js = jsParts.length ? jsParts.join('\n\n') : '// کوئی JavaScript یا Script لنک نہیں ملا';
+    }
+
+    extractForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let raw = urlInput.value.trim();
+      if (!raw) return;
+      if (!/^https?:\/\//i.test(raw)) {
+        raw = 'https://' + raw;
+      }
+      urlInput.value = raw;
+
+      extractBtn.disabled = true;
+      extractBtn.textContent = '⏳ Fetching...';
+      setStatus('سورس کوڈ نکالا جا رہا ہے...', '');
+
+      try {
+        const resp = await fetch(raw, { mode: 'cors' });
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status);
+        }
+        const text = await resp.text();
+        parseAssets(text, resp.url || raw);
+        codeOutput.value = datasets[activeTab] || '';
+        updateBadge(codeOutput.value);
+        setStatus('سورس کوڈ نکل آیا (' + (resp.url || raw) + ' | HTTP ' + resp.status + ')', 'ok');
+      } catch (err) {
+        setStatus(
+          'براؤزر CORS یا نیٹ ورک رکاوٹ کی وجہ سے یہ ویب سائٹ براہِ راست fetch نہیں ہو سکی: ' + (err && err.message ? err.message : 'CORS blocked'),
+          'err'
+        );
+      } finally {
+        extractBtn.disabled = false;
+        extractBtn.textContent = '🔍 Extract Source';
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        codeOutput.value = datasets[activeTab] || '';
+        updateBadge(codeOutput.value);
+      });
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (!codeOutput.value) {
+        showToast('کوئی کوڈ موجود نہیں!');
+        return;
+      }
+      navigator.clipboard.writeText(codeOutput.value).then(() => {
+        showToast('کاپی ہو گیا!');
+      }).catch(() => {
+        codeOutput.select();
+        document.execCommand('copy');
+        showToast('کاپی ہو گیا!');
+      });
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!codeOutput.value) {
+        showToast('پہلے سورس کوڈ نکالیں!');
+        return;
+      }
+      const extMap = { html: 'html', css: 'css', js: 'js' };
+      const ext = extMap[activeTab] || 'txt';
+      const blob = new Blob([codeOutput.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'extracted-source.' + ext;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('فائل ڈاؤن لوڈ ہو گئی!');
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    if (localStorage.getItem('awo_ext_theme') === 'light') {
+      document.body.classList.add('light');
+      themeToggle.textContent = '🌙';
+    }
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      const isLight = document.body.classList.contains('light');
+      themeToggle.textContent = isLight ? '🌙' : '☀️';
+      localStorage.setItem('awo_ext_theme', isLight ? 'light' : 'dark');
+    });
+
+    const menuBtn = document.getElementById('menuBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('show');
+    });
+    document.addEventListener('click', () => dropdownMenu.classList.remove('show'));
+  </script>
+</body>
+</html>
